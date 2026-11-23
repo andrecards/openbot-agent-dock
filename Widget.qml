@@ -6,9 +6,9 @@ import qs.Commons
 import qs.Commons as Commons
 import qs.Ui
 
-// Botão da barra que mostra o estado do OpenBot e liga o Agent Dock dele em
-// modo flutuante (XWayland). Com o dock ligado, o OpenBot desenha a própria
-// janela sobre as outras, na borda da tela, no estilo do dock do macOS.
+// Bar button that shows OpenBot's state and turns on its Agent Dock in
+// floating mode (XWayland). With the dock on, OpenBot draws its own window
+// above the others, on the screen edge, in the style of the macOS dock.
 BarWidget {
   id: root
   moduleName: "io.github.andrecards.openbot-dock"
@@ -109,9 +109,9 @@ BarWidget {
 
     iconComponent: Component {
       Item {
-        // A barra troca de cor conforme o modo (preta, blur, transparente). O
-        // logo do OpenBot acompanha: tile branco em barra escura, tile preto
-        // em barra clara, com um cross-fade curto na transição.
+        // The bar changes color with its mode (black, blur, transparent). The
+        // OpenBot logo follows: white tile on a dark bar, black tile on a
+        // light bar, with a short cross-fade on the transition.
         readonly property real side: Math.max(10, Math.round(Math.min(width, height) * 0.8))
         readonly property color ink: button.foreground
         readonly property real lum: 0.299 * ink.r + 0.587 * ink.g + 0.114 * ink.b

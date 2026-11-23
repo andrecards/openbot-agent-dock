@@ -1,5 +1,7 @@
 # Arquitetura e decisões
 
+[English](ARCHITECTURE.md) · [Português (Brasil)](ARCHITECTURE.pt-BR.md)
+
 Este documento registra **por que** o plugin é assim. O código é pequeno; o
 conhecimento que custou tempo está aqui.
 

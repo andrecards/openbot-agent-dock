@@ -1,4 +1,4 @@
-# Artefatos temporários, builds e sobras de ferramentas
+# Temporary artifacts, builds and tool leftovers
 *.log
 *.tmp
 *.bak
@@ -21,6 +21,6 @@
 .DS_Store
 Thumbs.db
 
-# Capturas locais: só entram no repositório depois da avaliação manual
+# Local captures: only added to the repository after manual review
 capturas/
 __pycache__/

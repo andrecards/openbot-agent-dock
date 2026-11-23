@@ -1,97 +1,100 @@
 # Changelog
 
-Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/)
-e versionamento [SemVer](https://semver.org/lang/pt-BR/).
+[English](CHANGELOG.md) · [Português (Brasil)](CHANGELOG.pt-BR.md)
 
-## [Não lançado]
+Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
+and versioning follows [SemVer](https://semver.org/).
 
-### Adicionado
-- README em inglês (`README.md`) e em português (`README.pt-BR.md`), com seletor de idioma, galeria de capturas (`docs/screenshots/`) e seção de problemas conhecidos: piscada preta ainda aberta, tema do Omarchy ainda não totalmente aplicado, cliques que não atravessam a área transparente e demais limitações.
+## [Unreleased]
 
-### Alterado
-- Preparação para o marketplace: `manifest.json` e arquivos do plugin movidos para a raiz do repositório; ID do plugin passa de `admin.openbot-dock` para `io.github.andrecards.openbot-dock` (reaplicar o widget na barra após atualizar); relatórios internos removidos de `docs/`.
+### Added
+- README in English (`README.md`) and Portuguese (`README.pt-BR.md`), with a language selector, a screenshot gallery (`docs/screenshots/`) and a known-issues section: the black flash still open, the Omarchy theme not yet fully applied, clicks that do not pass through the transparent area and other limitations.
 
-### Problema conhecido: correção pronta no OpenBot
-- Cliques perdidos perto do dock (área transparente da janela 562×512): corrigido no código do OpenBot, não no plugin. No branch `fix/xwayland-agent-dock` do clone, a janela do dock fica do tamanho do dock em repouso (6×118 px na faixa da borda) e cresce só enquanto o dock está em uso ou se movendo. Medido no Hyprland 0.56.2 (escala 1,25) com um app Wayland embaixo da área do dock: o app recebeu o ponteiro em 6 de 6 pontos com a correção, contra 2 de 6 no 0.68.0 oficial. Também verificados no build final: chat do dock com teclado real, arrastar o dock e mudar o "Dock size" (a janela fica cheia por 2 s durante mudanças rápidas de tamanho e volta a encaixar). Com isso o Hyprland com patch "clickthrough" e o ajudante `openbot-dock-inputshape.py` foram descartados.
-- Ferramenta de teste: o `ydotoold` pode ficar ativo sem mover o cursor (dispositivo virtual travado desde o login); `systemctl --user restart ydotool` resolve. Conferir com `hyprctl cursorpos` antes de medir.
+### Changed
+- Marketplace preparation: `manifest.json` and plugin files moved to the repository root; the plugin ID changes from `admin.openbot-dock` to `io.github.andrecards.openbot-dock` (re-apply the widget in the bar after updating); internal reports removed from `docs/`.
+- English is now the default language of the whole project: manifest, scripts, Hyprland rule, comments, messages, `CHANGELOG.md`, `CONTRIBUTING.md` and `docs/ARCHITECTURE.md`. Portuguese versions are kept as `*.pt-BR.md`. The widget interface follows the system language (`i18n/en.json`, `i18n/pt-BR.json`) and falls back to English.
+
+### Known issue: fix ready in OpenBot
+- Lost clicks near the dock (transparent area of the 562×512 window): fixed in OpenBot's code, not in the plugin. On the `fix/xwayland-agent-dock` branch of the clone, the dock window is the size of the dock at rest (6×118 px on the edge strip) and grows only while the dock is in use or moving. Measured on Hyprland 0.56.2 (scale 1.25) with a Wayland app under the dock area: the app received the pointer at 6 of 6 points with the fix, against 2 of 6 on the official 0.68.0. Also verified on the final build: dock chat with a real keyboard, dragging the dock and changing "Dock size" (the window stays full for 2 s during fast size changes and then fits again). With this, the Hyprland "clickthrough" patch and the `openbot-dock-inputshape.py` helper were discarded.
+- Test tooling: `ydotoold` can stay active without moving the cursor (virtual device stuck since login); `systemctl --user restart ydotool` fixes it. Check with `hyprctl cursorpos` before measuring.
 
 ## [1.5.1] - 2026-11-11
 
-### Corrigido
-- Paleta "Omarchy" para temas no formato antigo do Omarchy (`color0`..`color15`, `selection_background`, sem `muted`/`selection`): antes o gerador falhava neles; agora os tons neutros que faltam (superfície, borda, texto secundário, moldura) são calculados da mistura do fundo com o texto. Testado nos 26 temas instalados (23 do sistema e 3 do usuário, claros e escuros): todos geram paleta válida.
-- `openbot-omarchy-palette.py [colors.toml] [saída.json]` aceita um tema e um destino para testes, sem trocar o tema do sistema.
+### Fixed
+- "Omarchy" palette for themes in Omarchy's old format (`color0`..`color15`, `selection_background`, no `muted`/`selection`): the generator used to fail on them; now the missing neutral tones (surface, border, secondary text, frame) are computed by mixing the background with the text. Tested on the 26 installed themes (23 from the system and 3 from the user, light and dark): all generate a valid palette.
+- `openbot-omarchy-palette.py [colors.toml] [output.json]` accepts a theme and a destination for tests, without changing the system theme.
 
 ## [1.5.0] - 2026-11-11
 
-### Adicionado
-- Tema do dock: botões **Sistema** e **Padrão** no painel do widget. "Sistema" escolhe a paleta "Omarchy" do OpenBot; "Padrão" volta ao tema escuro do app. Trocar reinicia o OpenBot uma vez (ele só lê a escolha de paleta ao iniciar).
-- `plugin/openbot-omarchy-palette.py`: gera `~/.config/OpenBot/themes/omarchy.json` a partir do `colors.toml` do tema atual do Omarchy (12 cores + claro/escuro, gravação atômica). O OpenBot vigia essa pasta e aplica a paleta ao vivo.
-- `hooks/theme-set.d/openbot-palette`: gancho do Omarchy que regenera a paleta a cada troca de tema; instalado e removido pelo `install.sh`.
-- `openbot-dock-ctl.sh theme-system` / `theme-default`, e `theme=` no `status`.
+### Added
+- Dock theme: **System** and **Default** buttons in the widget panel. "System" selects OpenBot's "Omarchy" palette; "Default" goes back to the app's dark theme. Switching restarts OpenBot once (it only reads the palette choice at startup).
+- `plugin/openbot-omarchy-palette.py`: generates `~/.config/OpenBot/themes/omarchy.json` from the current Omarchy theme's `colors.toml` (12 colors + light/dark, atomic write). OpenBot watches that folder and applies the palette live.
+- `hooks/theme-set.d/openbot-palette`: Omarchy hook that regenerates the palette on every theme change; installed and removed by `install.sh`.
+- `openbot-dock-ctl.sh theme-system` / `theme-default`, and `theme=` in `status`.
 
-### Problema conhecido (no OpenBot / XWayland, não no plugin)
-- Cliques na área transparente em volta do dock não chegam aos apps de baixo: a janela do dock (562×512) é maior que a parte visível, e o Hyprland entrega o ponteiro à superfície XWayland inteira. Copiar a forma visível do X11 para a forma de entrada foi testado e não resolve, porque o XWayland não repassa a forma de entrada à superfície Wayland.
+### Known issue (in OpenBot / XWayland, not in the plugin)
+- Clicks on the transparent area around the dock do not reach the apps below: the dock window (562×512) is larger than the visible part, and Hyprland delivers the pointer to the whole XWayland surface. Copying the visible X11 shape to the input shape was tested and does not solve it, because XWayland does not pass the input shape on to the Wayland surface.
 
 ## [1.4.0] - 2026-11-11
 
-### Corrigido
-- Foco pulando para o dock ao passar o mouse: com `input:follow_mouse = 1`, o Hyprland dava o foco à janela do dock a cada hover. A regra `hypr/openbot-dock.lua` agora tem `no_follow_mouse = true` (tira só o foco por hover; `no_focus` foi descartado porque impedia o chat do dock de receber teclado).
-- Bots do dock só respondiam no workspace onde a janela principal do OpenBot estava: o Hyprland não renderiza janelas fora da tela, e a janela principal é quem processa as ações do dock. Nova regra com `render_unfocused = true` só para a janela principal.
+### Fixed
+- Focus jumping to the dock on hover: with `input:follow_mouse = 1`, Hyprland gave focus to the dock window on every hover. The `hypr/openbot-dock.lua` rule now has `no_follow_mouse = true` (removes only focus-on-hover; `no_focus` was discarded because it stopped the dock chat from receiving the keyboard).
+- Dock bots only responded on the workspace where OpenBot's main window was: Hyprland does not render off-screen windows, and the main window is what processes the dock actions. New rule with `render_unfocused = true` for the main window only.
 
-### Removido
-- Flag `--enable-transparent-visuals` do `openbot-dock-ctl.sh`: ela não existe no Chromium 152 do OpenBot e não tinha efeito. A transparência vem da profundidade X11 32, escolhida pelo Chromium quando o Hyprland é dono de `_NET_WM_CM_S0`.
+### Removed
+- `--enable-transparent-visuals` flag from `openbot-dock-ctl.sh`: it does not exist in OpenBot's Chromium 152 and had no effect. Transparency comes from X11 depth 32, chosen by Chromium when Hyprland owns `_NET_WM_CM_S0`.
 
-### Problemas conhecidos (no OpenBot, não no plugin)
-- **OpenBot 0.68.0, ao mudar o "Tamanho do dock"** (Configurações do OpenBot, controle deslizante): enquanto o controle é arrastado, o dock pisca em preto. O app muda o tamanho real da janela X11 a cada passo, e no XWayland cada tamanho novo começa com um buffer preto até o Chromium pintar. Some assim que o controle é solto; com o tamanho fixo, o dock fica estável. Não há regra do Hyprland que evite isso. Relatado em [nightly-labs/openbot#7780](https://github.com/nightly-labs/openbot/issues/7780).
-- **Piscada no uso normal: aparentemente corrigida na 0.68.0.** Com o OpenBot 0.68.0, 340 eventos de arrastar o dock não produziram nenhum quadro preto (amostragem de ~5 capturas/s); na 0.67.1, a primeira rajada já produzia a piscada. A 0.68.0 refez o trecho que aplica a forma do dock (`#applyShape`, com zoom). Use o OpenBot 0.68.0 ou mais novo.
-- Piscada preta curta no dock (e, às vezes, um retângulo preto que só some ao trocar de workspace). Em X11, o OpenBot recorta a janela do dock com `setShape` a cada mudança da região de entrada (hover, chat, arrastar); o XWayland do Hyprland não recorta a imagem pela forma, e a área fora do recorte aparece preta até o Chromium repintar. Não há correção possível pelo compositor nem pelo plugin; o dock não existe em Wayland nativo (`aboveAppsWindowKind()` devolve `null`). A correção precisa vir do OpenBot.
+### Known issues (in OpenBot, not in the plugin)
+- **OpenBot 0.68.0, when changing "Dock size"** (OpenBot settings, slider): while the slider is dragged, the dock flashes black. The app changes the real X11 window size at every step, and on XWayland each new size starts with a black buffer until Chromium paints. It goes away as soon as the slider is released; with a fixed size, the dock is stable. No Hyprland rule avoids this. Reported in [nightly-labs/openbot#7780](https://github.com/nightly-labs/openbot/issues/7780).
+- **Flash in normal use: apparently fixed in 0.68.0.** With OpenBot 0.68.0, 340 dock-drag events produced no black frame (sampling about 5 captures/s); in 0.67.1, the first burst already produced the flash. 0.68.0 reworked the code that applies the dock shape (`#applyShape`, with zoom). Use OpenBot 0.68.0 or newer.
+- Short black flash on the dock (and, sometimes, a black rectangle that only goes away when switching workspace). On X11, OpenBot clips the dock window with `setShape` on every input-region change (hover, chat, drag); Hyprland's XWayland does not clip the image by the shape, and the area outside the clip shows black until Chromium repaints. There is no possible fix from the compositor or the plugin; the dock does not exist on native Wayland (`aboveAppsWindowKind()` returns `null`). The fix has to come from OpenBot.
 
 ## [1.3.0] - 2026-11-11
 
-### Corrigido
-- Fundo preto opaco quadrado na dock em repouso: o compositor Hyprland aplicava bordas de 2px, sombras e efeito de blur de vidro sobre a janela transparente flutuante do Electron. A regra em `hypr/openbot-dock.lua` agora zera explicitamente bordas (`border_size = 0`), blur (`no_blur = true`), arredondamento (`rounding = 0`), escurecimento de foco (`no_dim = true`) e animações (`no_anim = true`).
-- Prevenção de software rendering no Electron: o script `openbot-dock-ctl.sh` agora limpa preventivamente marcadores de falha de GPU (`gpu-crash.json` e `gpu-start.json`) e passa a flag `--enable-transparent-visuals` ao inicializar via XWayland, garantindo transparência alfa real de 32 bits.
+### Fixed
+- Opaque square black background on the dock at rest: the Hyprland compositor applied 2px borders, shadows and a glass blur effect over Electron's floating transparent window. The rule in `hypr/openbot-dock.lua` now explicitly zeroes borders (`border_size = 0`), blur (`no_blur = true`), rounding (`rounding = 0`), focus dimming (`no_dim = true`) and animations (`no_anim = true`).
+- Preventing software rendering in Electron: the `openbot-dock-ctl.sh` script now proactively clears the GPU failure markers (`gpu-crash.json` and `gpu-start.json`) and passes the `--enable-transparent-visuals` flag when starting via XWayland, ensuring real 32-bit alpha transparency.
 
-### Adicionado
-- Documentação técnica comparativa (`docs/RELATORIO_PROJETOS_OPENBOT_DOCK.md`) e proposta de melhorias avançadas (`docs/PROPOSTA_MELHORIAS_CLAUDE.md`).
+### Added
+- Comparative technical documentation (`docs/RELATORIO_PROJETOS_OPENBOT_DOCK.md`) and a proposal for advanced improvements (`docs/PROPOSTA_MELHORIAS_CLAUDE.md`).
 
 ## [1.2.0] - 2026-11-11
 
-### Adicionado
-- `island-off` e `island-on` no `openbot-dock-ctl.sh`, para ligar e desligar a
-  **Dynamic Island** do OpenBot. O `status` agora informa `island=on|off`.
+### Added
+- `island-off` and `island-on` in `openbot-dock-ctl.sh`, to turn OpenBot's
+  **Dynamic Island** on and off. `status` now reports `island=on|off`.
 
-### Corrigido
-- Retângulo preto/translúcido vazio, sem conteúdo, aparecendo no topo do centro
-  da tela e cobrindo o relógio e a data da barra. Era a janela da **Dynamic
-  Island** do OpenBot — 614×380 na escala de 125% do app, ou seja 492×304 na
-  tela, ancorada na borda superior. Fora do macOS a ilha não tem o que mostrar,
-  mas continua sendo uma janela transparente e ocupa a faixa da barra.
-- Regra do Hyprland passou a declarar `no_shadow`: as janelas flutuantes do
-  OpenBot são painéis transparentes e não devem receber sombra do compositor.
-  O campo `no_border` **não** existe em regra de janela (só em `workspace_rule`)
-  e fazia o Hyprland recusar a regra inteira com `unknown field`.
+### Fixed
+- Empty black/translucent rectangle, with no content, showing at the top center
+  of the screen and covering the bar's clock and date. It was OpenBot's
+  **Dynamic Island** window — 614×380 at the app's 125% scale, that is 492×304
+  on screen, anchored to the top edge. Outside macOS the island has nothing to
+  show, but it is still a transparent window and takes up the bar strip.
+- The Hyprland rule now declares `no_shadow`: OpenBot's floating windows are
+  transparent panels and should not get a compositor shadow. The `no_border`
+  field does **not** exist in a window rule (only in `workspace_rule`) and made
+  Hyprland reject the whole rule with `unknown field`.
 
 ## [1.1.0] - 2026-11-11
 
-### Adicionado
-- Ícone oficial do OpenBot na barra, em SVG, com variantes clara e escura.
-- Troca automática do ícone conforme o tema da barra (preta, blur e
-  transparente), com cross-fade.
-- Nota de arquitetura explicando as três peças do dock (marcador XWayland,
-  regra do Hyprland e preferência do app).
+### Added
+- Official OpenBot icon in the bar, in SVG, with light and dark variants.
+- Automatic icon switch according to the bar theme (black, blur and
+  transparent), with a cross-fade.
+- Architecture note explaining the three pieces of the dock (XWayland marker,
+  Hyprland rule and app preference).
 
-### Alterado
-- Ícone desenhado em QML substituído pelo logo do OpenBot.
-- Foco da janela principal passou a usar o dispatcher Lua do Hyprland 0.56.
-- "Abrir OpenBot" não encerra mais o app quando só o foco falha.
+### Changed
+- Icon drawn in QML replaced by the OpenBot logo.
+- Main window focus now uses Hyprland 0.56's Lua dispatcher.
+- "Open OpenBot" no longer closes the app when only the focus fails.
 
 ## [1.0.0] - 2026-11-10
 
-### Adicionado
-- Widget de barra com painel de controle do Agent Dock.
-- Script `openbot-dock-ctl.sh` com `status`, `open`, `dock-on`, `dock-off` e
+### Added
+- Bar widget with an Agent Dock control panel.
+- `openbot-dock-ctl.sh` script with `status`, `open`, `dock-on`, `dock-off` and
   `restart`.
 - IPC `io.github.andrecards.openbot-dock` (`toggle`, `dock`, `refresh`).
-- Regra do Hyprland que fixa o dock flutuante em todos os workspaces.
-- Textos em inglês e português.
+- Hyprland rule that pins the floating dock on all workspaces.
+- Interface text in English and Portuguese.

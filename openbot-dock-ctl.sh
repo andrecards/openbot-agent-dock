@@ -1,25 +1,25 @@
 #!/usr/bin/env bash
-# Controla o OpenBot e o Agent Dock dele a partir do widget da barra.
+# Controls OpenBot and its Agent Dock from the bar widget.
 #
-# O dock do OpenBot só flutua sobre as outras janelas quando o app inicia em
-# XWayland. O próprio OpenBot guarda essa escolha no arquivo
-# ~/.config/OpenBot/agent-dock-xwayland: existindo o arquivo, todo início em
-# Wayland relança o app com --ozone-platform=x11. Este script liga e desliga
-# esse marcador e reinicia o app do jeito certo.
+# The OpenBot dock only floats above other windows when the app starts on
+# XWayland. OpenBot itself stores that choice in the file
+# ~/.config/OpenBot/agent-dock-xwayland: when the file exists, every start on
+# Wayland relaunches the app with --ozone-platform=x11. This script turns that
+# marker on and off and restarts the app the right way.
 #
-# Uso: openbot-dock-ctl.sh status|open|dock-on|dock-off|restart|island-off|island-on|theme-system|theme-default
+# Usage: openbot-dock-ctl.sh status|open|dock-on|dock-off|restart|island-off|island-on|theme-system|theme-default
 #
-# theme-system usa a paleta "Omarchy" (gerada do tema atual do Omarchy em
-# ~/.config/OpenBot/themes/omarchy.json); theme-default volta ao tema escuro do
-# OpenBot. O OpenBot só lê a escolha de paleta ao iniciar, então o app é
-# reiniciado se estiver aberto. Já a troca de tema do Omarchy, com a paleta
-# escolhida, chega ao app ao vivo: ele vigia a pasta themes/.
+# theme-system uses the "Omarchy" palette (generated from the current Omarchy
+# theme into ~/.config/OpenBot/themes/omarchy.json); theme-default goes back to
+# OpenBot's dark theme. OpenBot only reads the palette choice at startup, so the
+# app is restarted if it is open. Changing the Omarchy theme while the palette
+# is selected reaches the app live: it watches the themes/ folder.
 #
-# island-off desliga a Dynamic Island do OpenBot. Ela é uma janela transparente
-# de ~492x304 ancorada no topo da tela: fora do macOS o conteúdo dela fica
-# vazio, e o Hyprland ainda desenha moldura e sombra em volta — o que aparece
-# como um retângulo fantasma sobre os outros apps. Como a barra do Omarchy já
-# mostra o status dos agentes, desligar a ilha não tira informação útil.
+# island-off turns off OpenBot's Dynamic Island. It is a transparent window of
+# about 492x304 anchored at the top of the screen: outside macOS its content is
+# empty, and Hyprland still draws a frame and shadow around it, which shows up
+# as a ghost rectangle over other apps. Since the Omarchy bar already shows the
+# agents' status, turning the island off loses no useful information.
 
 set -uo pipefail
 
@@ -30,7 +30,7 @@ APPEARANCE_PREF="$APP_DIR/openbot-appearance-preference-v1.json"
 PALETTE_SCRIPT="$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/openbot-omarchy-palette.py"
 IMAGES_DIR="$HOME/.local/share/AppImages"
 
-# O AppImage mais recente de verdade (o wrapper quebrado de 600 bytes fica fora).
+# The newest real AppImage (the broken 600-byte wrapper is left out).
 find_appimage() {
   local found
   found=$(find "$IMAGES_DIR" -maxdepth 1 -type f -name 'OpenBot-*-x86_64.AppImage' -size +20M \
@@ -39,7 +39,7 @@ find_appimage() {
     printf '%s\n' "$found"
     return 0
   fi
-  # Qualquer outro nome que o usuário tenha posto na pasta.
+  # Any other name the user may have given the file in the folder.
   found=$(find "$IMAGES_DIR" -maxdepth 1 -type f -iname 'openbot*.AppImage' -size +20M \
             -printf '%T@ %p\n' 2>/dev/null | sort -rn | head -1 | cut -d' ' -f2-)
   [[ -n $found && -x $found ]] || return 1
@@ -60,7 +60,7 @@ above_apps() {
   [[ -f $MARKER ]] && echo 1 || echo 0
 }
 
-# on / off / unknown (arquivo ausente = a ilha está ligada por padrão no app).
+# on / off / unknown (missing file = the island is on by default in the app).
 island_state() {
   [[ -f $ISLAND_PREF ]] || { echo on; return 0; }
   if command -v jq >/dev/null; then
@@ -82,18 +82,18 @@ JSON
   else
     rm -f "$ISLAND_PREF"
   fi
-  # A preferência só é lida na inicialização do app.
+  # The preference is only read when the app starts.
   if [[ $changed -eq 1 ]]; then
     app_running && restart_app
   else
-    echo "island=$wanted (já estava assim, app não foi reiniciado)"
+    echo "island=$wanted (already set, app was not restarted)"
   fi
 }
 
 launch_app() {
   local img=$1
   shift
-  # setsid: o app não pode morrer junto com o processo que o widget disparou.
+  # setsid: the app must not die together with the process the widget spawned.
   setsid "$img" "$@" >/dev/null 2>&1 < /dev/null &
 }
 
@@ -112,8 +112,8 @@ stop_app() {
     pkill -9 -x openbot 2>/dev/null
     sleep 0.2
   fi
-  # Um encerramento à força deixa as travas do Electron apontando para um PID morto.
-  # Remove sistematicamente marcadores de falha da GPU para evitar software rendering.
+  # A forced shutdown leaves Electron's lock files pointing at a dead PID.
+  # Always remove the GPU failure markers so the app does not fall back to software rendering.
   rm -f "$APP_DIR"/Singleton* "$APP_DIR"/gpu-crash.json "$APP_DIR"/gpu-start.json 2>/dev/null
 }
 
@@ -135,7 +135,7 @@ restart_app() {
   start_app
 }
 
-# system = paleta "Omarchy"; default = tema escuro do OpenBot.
+# system = "Omarchy" palette; default = OpenBot's dark theme.
 theme_state() {
   [[ -f $APPEARANCE_PREF ]] || { echo default; return 0; }
   jq -r 'if .palette == "omarchy" then "system" else "default" end' "$APPEARANCE_PREF" 2>/dev/null || echo default
@@ -144,17 +144,17 @@ theme_state() {
 theme_set() {
   local wanted=$1 filter tmp was_running=0
   if [[ $wanted == system ]]; then
-    # Gera a paleta antes de escolhê-la: sem o arquivo, o OpenBot não teria o que mostrar.
-    python3 -I "$PALETTE_SCRIPT" >/dev/null || { echo "theme=erro (paleta do Omarchy não gerada)"; exit 1; }
+    # Generate the palette before selecting it: without the file, OpenBot would have nothing to show.
+    python3 -I "$PALETTE_SCRIPT" >/dev/null || { echo "theme=error (Omarchy palette not generated)"; exit 1; }
     filter='.palette = "omarchy"'
   else
     filter='.palette = null | .appearance = "dark"'
   fi
   if [[ $(theme_state) == "$wanted" ]]; then
-    echo "theme=$wanted (já estava assim, app não foi reiniciado)"
+    echo "theme=$wanted (already set, app was not restarted)"
     return 0
   fi
-  # O app regrava esse arquivo quando o tema muda nele, então a escrita é feita com ele fechado.
+  # The app rewrites this file when the theme changes in it, so the write happens while it is closed.
   app_running && was_running=1
   ((was_running)) && stop_app
   mkdir -p "$APP_DIR"
@@ -164,7 +164,7 @@ theme_set() {
   else
     jq -n "{version: 1, appearance: \"dark\", transparentWindow: false, palette: null,
             chatBackgroundLight: null, chatBackgroundDark: null, themeChosen: true} | $filter" > "$tmp"
-  fi || { rm -f "$tmp"; echo "theme=erro (preferência de aparência ilegível)"; exit 1; }
+  fi || { rm -f "$tmp"; echo "theme=error (appearance preference unreadable)"; exit 1; }
   chmod 600 "$tmp"
   mv -f "$tmp" "$APPEARANCE_PREF"
   ((was_running)) && start_app
@@ -173,12 +173,12 @@ theme_set() {
 
 focus_app() {
   local address
-  # A janela principal é a que NÃO flutua; as flutuantes são o dock e o painel.
+  # The main window is the one that does NOT float; the floating ones are the dock and the panel.
   address=$(hyprctl clients -j 2>/dev/null \
     | jq -r '.[] | select(.class == "openbot" and (.floating | not)) | .address' 2>/dev/null \
     | head -1)
   if [[ -n $address ]]; then
-    # Hyprland 0.56+ usa config Lua: dispatcher é expressão, não string antiga.
+    # Hyprland 0.56+ uses Lua config: the dispatcher is an expression, not the old string form.
     hyprctl dispatch "hl.dsp.window.focus({window=\"address:$address\"})" >/dev/null 2>&1
     return 0
   fi
@@ -205,7 +205,7 @@ case "${1:-status}" in
     if app_running; then
       focus_app || true
     else
-      find_appimage >/dev/null || { echo "OpenBot não encontrado em $IMAGES_DIR"; exit 1; }
+      find_appimage >/dev/null || { echo "OpenBot not found in $IMAGES_DIR"; exit 1; }
       start_app
     fi
     ;;
@@ -244,7 +244,7 @@ case "${1:-status}" in
     status
     ;;
   *)
-    echo "uso: $(basename "$0") status|open|dock-on|dock-off|restart|island-off|island-on|theme-system|theme-default" >&2
+    echo "usage: $(basename "$0") status|open|dock-on|dock-off|restart|island-off|island-on|theme-system|theme-default" >&2
     exit 2
     ;;
 esac

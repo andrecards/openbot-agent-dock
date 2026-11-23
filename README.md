@@ -98,7 +98,7 @@ there (it exists only in `workspace_rule`) and makes the compositor reject the
 whole rule with `unknown field 'no_border'`, so `pin` is not applied either.
 
 For the full reasoning behind each decision, see
-[docs/ARQUITETURA.md](docs/ARQUITETURA.md) (in Portuguese).
+[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 ## Requirements
 
@@ -282,14 +282,14 @@ hypr/
 hooks/theme-set.d/
   openbot-palette           Omarchy hook: regenerates the palette on theme change
 docs/
-  ARQUITETURA.md            technical decisions and reasons (Portuguese)
+  ARCHITECTURE.md            technical decisions and reasons
   screenshots/              images used in this README
 install.sh                  full installer/uninstaller (plugin + rule + hook)
 ```
 
 ## Contributing
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) (Portuguese). Changes are listed in
+See [CONTRIBUTING.md](CONTRIBUTING.md). Changes are listed in
 [CHANGELOG.md](CHANGELOG.md). Since the plugin touches windows, the bar and the
 OpenBot app, always test on a real Omarchy/Hyprland session.
 

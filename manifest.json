@@ -4,7 +4,7 @@
   "name": "OpenBot Dock",
   "version": "1.5.1",
   "author": "andrecards",
-  "description": "Status e controle do Agent Dock do OpenBot no Omarchy: coloca o dock flutuante acima das janelas na borda direita, no estilo macOS.",
+  "description": "Places the OpenBot Agent Dock on the right screen edge, above windows, macOS-style, with bar controls to turn it on and off.",
   "license": "MIT",
   "tags": [
     "openbot",
@@ -21,7 +21,7 @@
   },
   "barWidget": {
     "displayName": "OpenBot Dock",
-    "description": "Liga e desliga o dock do OpenBot que flutua sobre as janelas",
+    "description": "Turns on and off the OpenBot dock that floats above windows",
     "category": "Status",
     "defaultSection": "right",
     "allowMultiple": false

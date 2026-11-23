@@ -1,28 +1,31 @@
-# Como contribuir
+# Contributing
 
-Projeto pessoal, mas com regras claras para não virar bagunça.
+[English](CONTRIBUTING.md) · [Português (Brasil)](CONTRIBUTING.pt-BR.md)
 
-## Fluxo
+A personal project, but with clear rules so it does not turn into a mess.
 
-1. Crie uma branch a partir de `main` (`feat/`, `fix/`, `docs/`).
-2. Faça commits pequenos e com mensagem no padrão abaixo.
-3. Teste **no Omarchy/Hyprland real** antes de abrir PR: o plugin mexe em
-   janelas, barra e no app do OpenBot — não dá para validar só lendo o QML.
-4. Abra PR descrevendo o comportamento antes e depois.
+## Workflow
 
-## Mensagens de commit
+1. Create a branch from `main` (`feat/`, `fix/`, `docs/`).
+2. Make small commits with a message in the format below.
+3. Test **on a real Omarchy/Hyprland** before opening a PR: the plugin touches
+   windows, the bar and the OpenBot app, so it cannot be validated by reading
+   the QML alone.
+4. Open a PR describing the behavior before and after.
 
-Conventional Commits, em português:
+## Commit messages
+
+Conventional Commits, in English:
 
 ```
-tipo(escopo): resumo no imperativo
+type(scope): summary in the imperative
 
-Corpo opcional explicando o porquê, não o quê.
+Optional body explaining the why, not the what.
 ```
 
-Tipos usados: `feat`, `fix`, `docs`, `build`, `chore`, `refactor`.
+Types used: `feat`, `fix`, `docs`, `build`, `chore`, `refactor`.
 
-## Checklist de teste
+## Test checklist
 
 ```bash
 omarchy plugin validate ~/.config/omarchy/plugins/io.github.andrecards.openbot-dock
@@ -30,16 +33,18 @@ omarchy plugin validate ~/.config/omarchy/plugins/io.github.andrecards.openbot-d
 omarchy restart shell
 ```
 
-- Ícone aparece na barra e muda de cor nos três modos (preto, blur,
-  transparente).
-- Painel abre e os três botões respondem.
-- Dock desliza ao encostar o ponteiro na borda direita e recolhe ao afastar.
-- Dock continua visível ao trocar de workspace.
+- The icon shows in the bar and changes color in the three modes (black, blur,
+  transparent).
+- The panel opens and the three buttons respond.
+- The dock slides in when the pointer touches the right edge and retracts when
+  it moves away.
+- The dock stays visible when switching workspaces.
 
-## Estilo de código
+## Code style
 
-- QML: seguir o padrão do Omarchy Shell (`qs.Ui`, `qs.Commons`), sem
-  dependências externas.
-- Shell: `set -uo pipefail`, `command -v` antes de usar binário, nada de `eval`.
-- Textos de interface em `i18n/`, sempre em inglês e português.
-- Nada de arquivo temporário na raiz: use `.scratchpad/`.
+- QML: follow the Omarchy Shell pattern (`qs.Ui`, `qs.Commons`), with no
+  external dependencies.
+- Shell: `set -uo pipefail`, `command -v` before using a binary, no `eval`.
+- Interface text goes in `i18n/`, always in English and Portuguese. The widget
+  follows the system language and falls back to English.
+- No temporary files in the root: use `.scratchpad/`.

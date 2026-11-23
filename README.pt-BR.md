@@ -94,7 +94,7 @@ Cuidado com regra de janela no Hyprland 0.56: `no_border` **não** é um campo
 válido aí (existe só em `workspace_rule`) e faz o compositor recusar a regra
 inteira com `unknown field 'no_border'`, deixando também de aplicar o `pin`.
 
-Todas as decisões e seus motivos estão em [docs/ARQUITETURA.md](docs/ARQUITETURA.md).
+Todas as decisões e seus motivos estão em [docs/ARCHITECTURE.pt-BR.md](docs/ARCHITECTURE.pt-BR.md).
 
 ## Requisitos
 
@@ -276,15 +276,15 @@ hypr/
 hooks/theme-set.d/
   openbot-palette           gancho do Omarchy: regenera a paleta ao trocar de tema
 docs/
-  ARQUITETURA.md            decisões técnicas e por quês
+  ARCHITECTURE.pt-BR.md     decisões técnicas e por quês
   screenshots/              imagens usadas neste README
 install.sh                  instalador/desinstalador completo (plugin + regra + gancho)
 ```
 
 ## Como contribuir
 
-Veja [CONTRIBUTING.md](CONTRIBUTING.md). As mudanças estão no
-[CHANGELOG.md](CHANGELOG.md). Como o plugin mexe em janelas, na barra e no app
+Veja [CONTRIBUTING.pt-BR.md](CONTRIBUTING.pt-BR.md). As mudanças estão no
+[CHANGELOG.pt-BR.md](CHANGELOG.pt-BR.md). Como o plugin mexe em janelas, na barra e no app
 do OpenBot, teste sempre em uma sessão real de Omarchy/Hyprland.
 
 ## Licença

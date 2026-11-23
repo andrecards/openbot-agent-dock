@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# OpenBot Agent Dock: ao trocar o tema do Omarchy, regenera a paleta "Omarchy" do OpenBot
-# (~/.config/OpenBot/themes/omarchy.json). O OpenBot vigia essa pasta e aplica a paleta ao
-# vivo, sem reiniciar, quando ela está escolhida (botão "Sistema" do widget).
+# OpenBot Agent Dock: when the Omarchy theme changes, regenerates OpenBot's "Omarchy" palette
+# (~/.config/OpenBot/themes/omarchy.json). OpenBot watches that folder and applies the palette
+# live, without restarting, when it is selected (the widget's "System" button).
 script="${XDG_CONFIG_HOME:-$HOME/.config}/omarchy/plugins/io.github.andrecards.openbot-dock/openbot-omarchy-palette.py"
 [[ -f $script ]] || exit 0
 python3 -I "$script" >/dev/null

@@ -1,25 +1,25 @@
--- Dock de agentes do OpenBot (borda direita, estilo dock do macOS).
+-- OpenBot Agent Dock (right edge, macOS dock style).
 --
--- O OpenBot desenha o dock numa janela própria: transparente, sem moldura e
--- flutuante. Sem regra, ela pertence ao workspace em que nasceu e fica atrás
--- das outras janelas. Com `pin` o dock aparece em todos os workspaces e é
--- desenhado acima das janelas comuns, que é o que ele precisa para funcionar
--- como o dock do Mac.
+-- OpenBot draws the dock in its own window: transparent, frameless and
+-- floating. Without a rule, the window belongs to the workspace it was born on
+-- and stays behind other windows. With `pin` the dock shows on every workspace
+-- and is drawn above regular windows, which is what it needs to work like the
+-- Mac dock.
 --
--- O match usa `float` para alcançar só as janelas flutuantes do app: a janela
--- principal do OpenBot não é flutuante e continua com o tiling normal.
+-- The match uses `float` to reach only the app's floating windows: the main
+-- OpenBot window is not floating and keeps normal tiling.
 --
--- `no_shadow` evita a sombra do compositor em volta de um painel transparente.
--- `border_size = 0` elimina a moldura padrão desenhada pelo Hyprland.
--- `no_blur = true` impede que o compositor aplique blur na área vazia da janela.
--- `rounding = 0` evita cantos arredondados fantasmas na janela transparente.
--- `no_dim = true` impede escurecimento quando a janela perde o foco.
--- `no_anim = true` desativa animações na janela transparente da dock.
--- `no_follow_mouse = true`: com input:follow_mouse = 1, passar o mouse dava foco ao
--- dock e cada troca de foco repintava a janela transparente (piscada preta). A regra
--- tira só o foco por hover; o clique continua focando, e o chat do dock aceita teclado.
--- `decorate = false`: o Hyprland trata o dock X11 como janela comum; sem isso, o modo de workspace
--- flutuante do Omarchy (Super+L) põe nele a barra de título do hyprbars.
+-- `no_shadow` avoids the compositor shadow around a transparent panel.
+-- `border_size = 0` removes the default frame Hyprland draws.
+-- `no_blur = true` stops the compositor from blurring the window's empty area.
+-- `rounding = 0` avoids phantom rounded corners on the transparent window.
+-- `no_dim = true` prevents dimming when the window loses focus.
+-- `no_anim = true` turns off animations on the dock's transparent window.
+-- `no_follow_mouse = true`: with input:follow_mouse = 1, hovering the pointer gave focus to the
+-- dock and every focus change repainted the transparent window (black flash). The rule
+-- removes only focus-on-hover; a click still focuses, and the dock chat accepts the keyboard.
+-- `decorate = false`: Hyprland treats the X11 dock as a regular window; without this, Omarchy's floating
+-- workspace mode (Super+L) puts the hyprbars title bar on it.
 o.window({ class = "^(openbot)$", float = true }, {
   pin = true,
   no_shadow = true,
@@ -32,11 +32,11 @@ o.window({ class = "^(openbot)$", float = true }, {
   decorate = false,
 })
 
--- Janela principal do OpenBot (a que não flutua): é ela que processa os cliques
--- do dock e alimenta o chat dele. Em um workspace fora da tela, o Hyprland para
--- de renderizá-la e o Chromium dela trava, e aí os bots do dock só respondiam no
--- workspace onde o OpenBot estava. `render_unfocused` mantém essa janela recebendo
--- quadros mesmo fora da tela.
+-- OpenBot's main window (the one that does not float): it processes the dock's
+-- clicks and feeds its chat. On an off-screen workspace, Hyprland stops
+-- rendering it and its Chromium freezes, so the dock bots only responded on the
+-- workspace where OpenBot was. `render_unfocused` keeps that window receiving
+-- frames even when it is off-screen.
 o.window({ class = "^(openbot)$", float = false }, {
   render_unfocused = true,
 })
