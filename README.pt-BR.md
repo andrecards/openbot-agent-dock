@@ -245,24 +245,29 @@ inteira ([hyprwm/Hyprland#11834](https://github.com/hyprwm/Hyprland/discussions/
 - Sobre um app Wayland nativo (testado com um terminal), o clique nessa área vai
   para a janela do dock e o app não o recebe.
 - Sobre a própria janela principal do OpenBot o clique chega, porque as duas são
-  janelas X11 e o servidor X repassa o clique pela pilha de janelas dele.
+  janelas X11 e o servidor X repassa o clique pela pilha de janelas dele. Isso
+  vale até quando a janela principal está em **outra workspace**: para o servidor
+  X ela continua ali, então um clique perto do dock pode chegar à janela escondida
+  do OpenBot.
 
 A correção existe no OpenBot (a janela do dock passa a ter o tamanho do dock
 quando ninguém o usa): em um fork local, a entrega do ponteiro subiu de 2 para 6
 em 6 pontos de teste. Ela **ainda não foi enviada ao projeto**.
 
-### 🟨 O cursor pula para o meio da janela do OpenBot
+### ✅ Clique perto do dock pulava para a workspace do OpenBot (corrigido pela regra)
 
-Clicar num agente do dock faz o OpenBot pedir ao Hyprland para ativar a janela
-principal. Com os padrões do Omarchy (`misc:focus_on_activate = true`,
-`cursor:no_warps = false`), o Hyprland foca essa janela e leva o cursor ao centro
-dela. O plugin não muda essas opções globais. Se incomodar, adicione em
-`~/.config/hypr/looknfeel.lua` (efeito colateral: focar uma janela pelo teclado
-deixa de mover o cursor):
+Quando um clique perto do dock chegava à janela principal do OpenBot (veja
+acima), o OpenBot pedia ao Hyprland para ativar essa janela. Com o
+`misc:focus_on_activate = true` global do Omarchy, o Hyprland obedecia: trocava
+para a workspace onde o OpenBot estava aberto e levava o cursor ao centro da
+janela dele.
 
-```lua
-hl.config({ cursor = { no_warps = true } })
-```
+A regra do Hyprland do plugin agora define `focus_on_activate = false` só para as
+janelas do OpenBot (o Omarchy faz o mesmo com o Telegram). Medido em 27/11/2026:
+sem a regra, o pedido de ativação trocou da workspace 2 para a 1; com ela, dois
+pedidos seguidos deixaram a workspace e o cursor onde estavam. Efeito colateral:
+o OpenBot não consegue mais trazer a própria janela para a frente sozinho; abra-o
+pelo widget da barra ou pelo lançador de apps.
 
 ### 🟨 Outras limitações
 

@@ -168,3 +168,9 @@ OpenBot's main window gets `render_unfocused = true`. It processes the dock's
 actions (`agent-dock:action`) and feeds its chat; without this rule, Hyprland
 stops rendering it when it is on an off-screen workspace, and the dock bots only
 responded on the workspace where it was.
+
+Both rules set `focus_on_activate = false`. A click on the dock's transparent
+area can reach OpenBot's main window through the X server, even when that window
+is on another workspace; OpenBot then asks to activate it (`urgent`), and with
+Omarchy's global `misc:focus_on_activate = true` Hyprland jumped to OpenBot's
+workspace. Omarchy uses the same per-app rule for Telegram.

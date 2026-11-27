@@ -13,7 +13,7 @@ e versionamento [SemVer](https://semver.org/lang/pt-BR/).
 
 ### Adicionado
 - `NOTICE`: os ícones do OpenBot em `icons/` mantêm a licença do OpenBot (PolyForm Noncommercial 1.0.0) e os avisos obrigatórios; a seção de licença do README aponta para ele.
-- Problema conhecido documentado: clicar num agente do dock leva o cursor ao centro da janela do OpenBot (`misc:focus_on_activate` + `cursor:no_warps = false`), com a opção `cursor:no_warps = true` como contorno.
+- Regra do Hyprland: `focus_on_activate = false` nas janelas do OpenBot. Um clique perto do dock chegava à janela principal do OpenBot (mesmo em outra workspace), o OpenBot pedia para ativá-la e o `misc:focus_on_activate = true` global do Omarchy fazia o Hyprland pular para a workspace do OpenBot e levar o cursor até lá. Medido: o pulo aconteceu sem a regra e não aconteceu com ela (2 pedidos de ativação).
 
 ### Alterado
 - Problemas conhecidos testados de novo no Hyprland 0.57.2, XWayland 24.1.15 e OpenBot 0.78.0 (27/11/2026). A piscada preta não apareceu (0 quadros pretos em 2.875 quadros a 60 fps) e deixa de constar como aberta. Cliques na área transparente continuam sem chegar aos apps Wayland nativos embaixo do dock; chegam à própria janela do OpenBot. Sem a regra do Hyprland, o dock fica numa workspace só.

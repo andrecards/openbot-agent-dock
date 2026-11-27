@@ -167,3 +167,9 @@ A janela principal do OpenBot recebe `render_unfocused = true`. Ela processa as
 ações do dock (`agent-dock:action`) e alimenta o chat dele; sem essa regra, o
 Hyprland deixa de renderizá-la quando ela está num workspace fora da tela, e os
 bots do dock só respondiam no workspace onde ela estava.
+
+As duas regras definem `focus_on_activate = false`. Um clique na área
+transparente do dock pode chegar à janela principal do OpenBot pelo servidor X,
+mesmo com ela em outro workspace; o OpenBot então pede para ativá-la (`urgent`),
+e com o `misc:focus_on_activate = true` global do Omarchy o Hyprland pulava para o
+workspace do OpenBot. O Omarchy usa a mesma regra por app no Telegram.

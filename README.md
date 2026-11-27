@@ -251,24 +251,27 @@ surface ([hyprwm/Hyprland#11834](https://github.com/hyprwm/Hyprland/discussions/
 - Over a native Wayland app (tested with a terminal), a click in that area goes
   to the dock window and the app does not get it.
 - Over OpenBot's own main window the click does arrive, because both are X11
-  windows and the X server passes it on by its own stacking order.
+  windows and the X server passes it on by its own stacking order. This also
+  happens when the main window is on **another workspace**: the X server still
+  has it there, so a click near the dock can reach the hidden OpenBot window.
 
 A fix exists in OpenBot (the dock window shrinks to the dock size when nobody is
 using it): in a local fork it raised pointer delivery from 2/6 to 6/6 test points.
 It has **not been sent upstream yet**.
 
-### 🟨 The cursor jumps to the middle of the OpenBot window
+### ✅ A click near the dock jumped to OpenBot's workspace (fixed by the rule)
 
-Clicking an agent on the dock makes OpenBot ask Hyprland to activate its main
-window. With Omarchy's defaults (`misc:focus_on_activate = true`,
-`cursor:no_warps = false`), Hyprland focuses that window and moves the cursor to
-its center. The plugin does not change these global settings. If it bothers you,
-add this to `~/.config/hypr/looknfeel.lua` (side effect: focusing a window with
-the keyboard no longer moves the cursor):
+When a click near the dock reached OpenBot's main window (see above), OpenBot
+asked Hyprland to activate that window. With Omarchy's global
+`misc:focus_on_activate = true`, Hyprland obeyed: it switched to the workspace
+where OpenBot was open and moved the cursor to the center of its window.
 
-```lua
-hl.config({ cursor = { no_warps = true } })
-```
+The plugin's Hyprland rule now sets `focus_on_activate = false` for OpenBot's
+windows only (Omarchy does the same for Telegram). Measured on 2026-11-27: before
+the rule, the activation request switched from workspace 2 to 1; with it, two
+activation requests in a row left the workspace and the cursor where they were.
+Side effect: OpenBot can no longer bring its own window to the front by itself;
+open it from the bar widget or the app launcher.
 
 ### 🟨 Other limitations
 

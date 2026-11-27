@@ -20,7 +20,12 @@
 -- removes only focus-on-hover; a click still focuses, and the dock chat accepts the keyboard.
 -- `decorate = false`: Hyprland treats the X11 dock as a regular window; without this, Omarchy's floating
 -- workspace mode (Super+L) puts the hyprbars title bar on it.
+-- `focus_on_activate = false` (on both rules): a click on the dock's transparent area lands on the
+-- dock, and OpenBot then asks to activate its main window. With Omarchy's global
+-- `misc:focus_on_activate = true`, Hyprland obeyed and jumped to the workspace where OpenBot was
+-- open. Omarchy uses the same per-app rule for Telegram.
 o.window({ class = "^(openbot)$", float = true }, {
+  focus_on_activate = false,
   pin = true,
   no_shadow = true,
   border_size = 0,
@@ -39,4 +44,5 @@ o.window({ class = "^(openbot)$", float = true }, {
 -- frames even when it is off-screen.
 o.window({ class = "^(openbot)$", float = false }, {
   render_unfocused = true,
+  focus_on_activate = false,
 })
