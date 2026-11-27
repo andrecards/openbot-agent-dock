@@ -46,11 +46,12 @@ fi
 
 if [[ $UNINSTALL -eq 1 ]]; then
   echo "→ disabling the bar widget"
+  # disabling the plugin also takes it off the bar
   omarchy plugin disable "$PLUGIN_ID" >/dev/null 2>&1 || true
-  omarchy bar remove "$PLUGIN_ID" >/dev/null 2>&1 || true
 
   echo "→ removing the plugin"
   rm -rf "$PLUGIN_DIR"
+  omarchy-shell shell rescanPlugins >/dev/null 2>&1 || true
 
   echo "→ removing the theme hook"
   rm -f "$HOOK_FILE"
@@ -71,7 +72,7 @@ if [[ $UNINSTALL -eq 1 ]]; then
   fi
 
   hyprctl reload >/dev/null 2>&1 || true
-  echo "Removed. Restart the shell to clear it from the bar: omarchy restart shell"
+  echo "Removed."
   exit 0
 fi
 
@@ -100,8 +101,14 @@ else
 fi
 
 echo "→ enabling the bar widget"
-omarchy plugin enable "$PLUGIN_ID" --section right --after omarchy.agents >/dev/null 2>&1 || \
-  omarchy plugin enable "$PLUGIN_ID" >/dev/null 2>&1 || true
+# The running shell only knows plugins it has scanned: without a rescan, a plugin
+# copied a moment ago is "not known" and cannot be enabled.
+omarchy-shell shell rescanPlugins >/dev/null 2>&1 || true
+if ! omarchy plugin enable "$PLUGIN_ID" --section right --after omarchy.agents >/dev/null 2>&1 &&
+   ! omarchy plugin enable "$PLUGIN_ID" --section right >/dev/null 2>&1; then
+  echo "  warning: could not enable the widget; after the shell restarts, run:" >&2
+  echo "    omarchy plugin enable $PLUGIN_ID --section right" >&2
+fi
 
 hyprctl reload >/dev/null 2>&1 || true
 

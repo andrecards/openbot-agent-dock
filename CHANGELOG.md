@@ -9,6 +9,7 @@ and versioning follows [SemVer](https://semver.org/).
 
 ### Fixed
 - `install.sh --uninstall` only rewrites `hyprland.lua` when it contains the plugin's lines, and writes the new content back into the same file, so its owner, mode and ACL are kept (marketplace review, omacom/omarchy-plugin-marketplace#15710). The temporary copy is private (`mktemp`).
+- `install.sh` left the widget disabled: the running shell had not scanned the plugin it had just copied, so enabling it failed and the error was hidden. It now runs `omarchy-shell shell rescanPlugins` first and prints the manual command if enabling still fails. Uninstall also rescans, and the removed `omarchy bar remove` command is no longer called (disabling the plugin takes it off the bar).
 
 ### Added
 - `NOTICE`: the OpenBot icons in `icons/` keep OpenBot's license (PolyForm Noncommercial 1.0.0) and its required notices; README license section points to it.
