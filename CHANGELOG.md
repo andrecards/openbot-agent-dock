@@ -7,6 +7,16 @@ and versioning follows [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed
+- `install.sh --uninstall` only rewrites `hyprland.lua` when it contains the plugin's lines, and writes the new content back into the same file, so its owner, mode and ACL are kept (marketplace review, omacom/omarchy-plugin-marketplace#15710). The temporary copy is private (`mktemp`).
+
+### Added
+- `NOTICE`: the OpenBot icons in `icons/` keep OpenBot's license (PolyForm Noncommercial 1.0.0) and its required notices; README license section points to it.
+- Known issue documented: clicking an agent on the dock moves the cursor to the center of the OpenBot window (`misc:focus_on_activate` + `cursor:no_warps = false`), with the optional `cursor:no_warps = true` workaround.
+
+### Changed
+- Known issues re-tested on Hyprland 0.57.2, XWayland 24.1.15 and OpenBot 0.78.0 (2026-11-27). The black flash did not show up (0 black frames in 2,875 frames at 60 fps) and is no longer listed as open. Clicks on the transparent area still do not reach native Wayland apps below the dock; they do reach OpenBot's own window. Without the Hyprland rule the dock stays on one workspace.
+
 ### Added
 - README in English (`README.md`) and Portuguese (`README.pt-BR.md`), with a language selector, a screenshot gallery (`docs/screenshots/`) and a known-issues section: the black flash still open, the Omarchy theme not yet fully applied, clicks that do not pass through the transparent area and other limitations.
 

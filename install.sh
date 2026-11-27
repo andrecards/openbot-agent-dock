@@ -57,11 +57,17 @@ if [[ $UNINSTALL -eq 1 ]]; then
 
   echo "→ removing the Hyprland rule"
   rm -f "$RULE_FILE"
-  if [[ -f $HYPR_CONFIG ]]; then
-    grep -vF -e "$REQUIRE_LINE" -e "-- OpenBot Agent Dock: pinned to the right edge, above windows." -e "-- Dock de agentes do OpenBot: fixo na borda direita, acima das janelas." \
-      "$HYPR_CONFIG" > "$HYPR_CONFIG.tmp" && mv "$HYPR_CONFIG.tmp" "$HYPR_CONFIG"
+  PLUGIN_LINES=(-e "$REQUIRE_LINE" -e "-- OpenBot Agent Dock: pinned to the right edge, above windows." -e "-- Dock de agentes do OpenBot: fixo na borda direita, acima das janelas.")
+  # Touch hyprland.lua only when it has the plugin's lines. The new content is
+  # written back into the same file (same inode), so its owner, mode and ACL stay
+  # as they were; the temporary copy is private (mktemp creates it with mode 600).
+  if [[ -f $HYPR_CONFIG ]] && grep -qF "${PLUGIN_LINES[@]}" "$HYPR_CONFIG"; then
+    tmp=$(mktemp) || exit 1
+    grep -vF "${PLUGIN_LINES[@]}" "$HYPR_CONFIG" > "$tmp"
     # do not leave trailing blank lines at the end of the file
-    printf '%s\n' "$(cat "$HYPR_CONFIG")" > "$HYPR_CONFIG.tmp" && mv "$HYPR_CONFIG.tmp" "$HYPR_CONFIG"
+    printf '%s\n' "$(cat "$tmp")" > "$HYPR_CONFIG"
+    rm -f "$tmp"
+    echo "  require removed from hyprland.lua"
   fi
 
   hyprctl reload >/dev/null 2>&1 || true
@@ -71,7 +77,7 @@ fi
 
 echo "→ installing the plugin in $PLUGIN_DIR"
 mkdir -p "$PLUGIN_DIR"
-for item in manifest.json Widget.qml openbot-dock-ctl.sh openbot-omarchy-palette.py i18n icons; do
+for item in manifest.json Widget.qml openbot-dock-ctl.sh openbot-omarchy-palette.py i18n icons LICENSE NOTICE; do
   cp -a "$ROOT/$item" "$PLUGIN_DIR/"
 done
 chmod +x "$PLUGIN_DIR/openbot-dock-ctl.sh" "$PLUGIN_DIR/openbot-omarchy-palette.py"

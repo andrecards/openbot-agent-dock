@@ -26,12 +26,14 @@ liga/desliga o modo flutuante do dock.
 > **O plugin funciona, mas não está terminado.** Leia os
 > [Problemas conhecidos](#problemas-conhecidos) antes de instalar. Resumindo:
 >
-> - O dock **ainda pode piscar em preto** ao passar o mouse ou ao abrir.
+> - Cliques na área transparente em volta do dock **não chegam aos outros apps de
+>   baixo** (chegam só à própria janela do OpenBot).
 > - O dock e a janela do OpenBot **ainda não seguem totalmente o tema do Omarchy**.
-> - Cliques na área transparente em volta do dock **não chegam aos apps de baixo**.
 >
-> O primeiro e o terceiro vêm do próprio OpenBot (XWayland), não do plugin, e só
-> podem ser corrigidos por completo no projeto original.
+> A piscada preta das versões anteriores **não apareceu mais** com o Hyprland
+> 0.57.2 e o OpenBot 0.78.0 (veja os [Problemas conhecidos](#problemas-conhecidos)).
+> O problema dos cliques vem do próprio OpenBot (XWayland), não do plugin, e só
+> pode ser corrigido por completo no projeto original.
 
 ## Sumário
 
@@ -99,9 +101,9 @@ Todas as decisões e seus motivos estão em [docs/ARCHITECTURE.pt-BR.md](docs/AR
 ## Requisitos
 
 - **Omarchy** com Omarchy Shell (Quickshell).
-- **Hyprland** com configuração em Lua (testado na 0.56).
+- **Hyprland** com configuração em Lua (testado na 0.56.2 e na 0.57.2).
 - **OpenBot** instalado como AppImage em `~/.local/share/AppImages/`
-  (testado na 0.68.0).
+  (testado na 0.68.0 e na 0.78.0).
 - `jq`, `bash` e `hyprctl`.
 
 ## Instalação
@@ -205,23 +207,20 @@ omarchy-shell io.github.andrecards.openbot-dock refresh
 
 ## Problemas conhecidos
 
-### 🟥 Piscada preta no dock (ainda aberto)
+### ✅ Piscada preta no dock: não aparece mais
 
-O dock **ainda pode piscar em preto por instantes ao passar o mouse ou ao
-abrir**. Nada deixa de funcionar, mas é visível. É um bug conhecido e **não está
-corrigido**.
+Até o OpenBot 0.68.0 no Hyprland 0.56.2, o dock piscava em preto por instantes
+ao passar o mouse ou ao abrir. No **Hyprland 0.57.2, XWayland 24.1.15 e OpenBot
+0.78.0** (27/11/2026) isso não aconteceu: 2.875 quadros gravados a 60 fps
+passando o mouse, abrindo, saindo para perto e para longe, entrando e saindo da
+borda 5 vezes, clicando num agente e arrastando sobre o dock, com **0 quadros
+pretos e 0 quadros transitórios** na área do dock.
 
-- **Causa:** está no OpenBot/XWayland, não no plugin. O OpenBot recorta a janela
-  do dock com `setShape` e, no XWayland do Hyprland, a área fora do recorte
-  aparece preta até o Chromium repintar.
-- **O que o plugin pode fazer:** nada. Não existe regra do compositor nem opção
-  do plugin que evite isso. A correção precisa vir do OpenBot.
-- **OpenBot 0.68.0** refez o trecho que aplica a forma (`#applyShape`): no teste
-  de arrastar (340 eventos, ~5 capturas/s) nenhum quadro preto apareceu, mas a
-  piscada ao passar o mouse/abrir continua.
-- Enquanto o controle **"Tamanho do dock"** é arrastado, o dock também pisca em
-  preto ([nightly-labs/openbot#7780](https://github.com/nightly-labs/openbot/issues/7780)).
-  Some quando o controle é solto.
+- Não sabemos qual atualização corrigiu: o changelog do OpenBot da 0.69.0 à
+  0.78.0 não fala disso, e o Hyprland e o XWayland foram atualizados no mesmo
+  período. Se você ainda vir a piscada, abra uma issue com as suas versões.
+- Não foi testado de novo: a piscada enquanto o controle **"Tamanho do dock"** é
+  arrastado ([nightly-labs/openbot#7780](https://github.com/nightly-labs/openbot/issues/7780)).
 
 ### 🟧 O tema do dock ainda não acompanha totalmente o Omarchy
 
@@ -237,14 +236,33 @@ experimental e espere diferenças visuais em relação ao seu tema.
 
 ### 🟧 Cliques na área transparente não atravessam
 
-**Cliques na área transparente em volta do dock não chegam aos apps de baixo**
-(OpenBot 0.68.0 oficial). A janela do dock é um retângulo fixo de 562×512, maior
-que a parte visível. O OpenBot recorta só a forma visível em X11, e o Hyprland
-entrega o ponteiro à superfície XWayland inteira.
+**Cliques na área transparente em volta do dock não chegam aos outros apps de
+baixo** (confirmado de novo no OpenBot 0.78.0 e no Hyprland 0.57.2). A janela do
+dock é um retângulo fixo de 562×512, maior que a parte visível. O OpenBot recorta
+só a forma visível em X11, e o Hyprland entrega o ponteiro à superfície XWayland
+inteira ([hyprwm/Hyprland#11834](https://github.com/hyprwm/Hyprland/discussions/11834)).
+
+- Sobre um app Wayland nativo (testado com um terminal), o clique nessa área vai
+  para a janela do dock e o app não o recebe.
+- Sobre a própria janela principal do OpenBot o clique chega, porque as duas são
+  janelas X11 e o servidor X repassa o clique pela pilha de janelas dele.
 
 A correção existe no OpenBot (a janela do dock passa a ter o tamanho do dock
 quando ninguém o usa): em um fork local, a entrega do ponteiro subiu de 2 para 6
 em 6 pontos de teste. Ela **ainda não foi enviada ao projeto**.
+
+### 🟨 O cursor pula para o meio da janela do OpenBot
+
+Clicar num agente do dock faz o OpenBot pedir ao Hyprland para ativar a janela
+principal. Com os padrões do Omarchy (`misc:focus_on_activate = true`,
+`cursor:no_warps = false`), o Hyprland foca essa janela e leva o cursor ao centro
+dela. O plugin não muda essas opções globais. Se incomodar, adicione em
+`~/.config/hypr/looknfeel.lua` (efeito colateral: focar uma janela pelo teclado
+deixa de mover o cursor):
+
+```lua
+hl.config({ cursor = { no_warps = true } })
+```
 
 ### 🟨 Outras limitações
 
@@ -257,7 +275,14 @@ em 6 pontos de teste. Ela **ainda não foi enviada ao projeto**.
   gancho de tema vêm do `install.sh`.
 - O dock não existe em Wayland nativo: o OpenBot só o cria em XWayland, por isso
   o plugin força o app a iniciar em XWayland.
-- Testado **apenas** em Hyprland com config Lua e OpenBot 0.68.0 em AppImage.
+- Sem a regra do Hyprland do `install.sh`, o dock fica na workspace em que
+  nasceu (conferido no OpenBot 0.78.0: ele não aparece nas outras workspaces), e
+  passar o mouse na área transparente dele toma o foco do teclado.
+- O OpenBot 0.78.0 se reinicia sozinho para passar ao XWayland, e o processo
+  antigo pode fechar com `SIGTRAP` ao sair. É um problema do OpenBot/Electron; o
+  processo novo segue funcionando normalmente.
+- Testado **apenas** em Hyprland com config Lua (0.56.2 e 0.57.2) e OpenBot
+  0.68.0 e 0.78.0 em AppImage.
   Em configs `.conf` antigas a regra precisa ser convertida para `windowrulev2`.
 - Cosmético: no painel em português, o texto "Dock acima das outras janelas"
   aparece cortado com reticências.
@@ -289,4 +314,7 @@ do OpenBot, teste sempre em uma sessão real de Omarchy/Hyprland.
 
 ## Licença
 
-MIT, veja [LICENSE](LICENSE).
+Código e documentação do plugin: MIT, veja [LICENSE](LICENSE).
+
+Os ícones do OpenBot em `icons/` pertencem ao OpenBot e mantêm a licença dele
+(PolyForm Noncommercial 1.0.0) e os avisos obrigatórios: veja [NOTICE](NOTICE).

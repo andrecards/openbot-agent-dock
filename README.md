@@ -26,12 +26,14 @@ turns the floating dock mode on and off.
 > **This plugin works, but it is not finished.** Read
 > [Known issues](#known-issues) before installing. In short:
 >
-> - The dock **can still flash black** when you hover it or when it opens.
+> - Clicks on the transparent area around the dock **do not reach other apps below
+>   it** (they do reach OpenBot's own window).
 > - The dock and the OpenBot window **do not fully follow the Omarchy theme yet**.
-> - Clicks on the transparent area around the dock **do not reach the apps below**.
 >
-> The first and third come from OpenBot itself (XWayland), not from the plugin,
-> and can only be fully fixed upstream.
+> The black flash reported in earlier versions **no longer showed up** with
+> Hyprland 0.57.2 and OpenBot 0.78.0 (see [Known issues](#known-issues)).
+> The click problem comes from OpenBot itself (XWayland), not from the plugin, and
+> can only be fully fixed upstream.
 
 ## Contents
 
@@ -103,9 +105,9 @@ For the full reasoning behind each decision, see
 ## Requirements
 
 - **Omarchy** with Omarchy Shell (Quickshell).
-- **Hyprland** with a Lua config (tested on 0.56).
+- **Hyprland** with a Lua config (tested on 0.56.2 and 0.57.2).
 - **OpenBot** installed as an AppImage in `~/.local/share/AppImages/`
-  (tested on 0.68.0).
+  (tested on 0.68.0 and 0.78.0).
 - `jq`, `bash` and `hyprctl`.
 
 ## Installation
@@ -210,23 +212,20 @@ omarchy-shell io.github.andrecards.openbot-dock refresh
 
 ## Known issues
 
-### 🟥 Black flash on the dock (still open)
+### ✅ Black flash on the dock: no longer reproduced
 
-The dock can **still flash black for a moment when you hover it or when it
-opens**. It does not break anything, but it is visible. This is a known bug and
-it is **not fixed**.
+Up to OpenBot 0.68.0 on Hyprland 0.56.2, the dock flashed black for a moment
+when you hovered it or when it opened. On **Hyprland 0.57.2, XWayland 24.1.15
+and OpenBot 0.78.0** (2026-11-27) it did not show up: 2,875 frames recorded at
+60 fps while hovering, opening, leaving near and far, entering and leaving the
+edge 5 times, clicking an agent and dragging over the dock, with **0 black
+frames and 0 one-frame transients** in the dock area.
 
-- **Cause:** it is in OpenBot/XWayland, not in the plugin. OpenBot clips the dock
-  window with `setShape`. On Hyprland's XWayland, the area outside the clip shows
-  black until Chromium repaints.
-- **What the plugin can do:** nothing. There is no compositor rule or plugin
-  setting that avoids it. The fix has to come from OpenBot.
-- **OpenBot 0.68.0** reworked the shape code (`#applyShape`): in our drag test
-  (340 events, ~5 captures/s) no black frame showed up, but the flash on hover/open
-  still happens.
-- While the **"Dock size"** slider is being dragged, the dock also flashes black
+- We do not know which update fixed it: OpenBot's changelog from 0.69.0 to
+  0.78.0 does not mention it, and Hyprland and XWayland were updated in the same
+  period. If you still see it, please open an issue with your versions.
+- Not re-tested: the flash while the **"Dock size"** slider is being dragged
   ([nightly-labs/openbot#7780](https://github.com/nightly-labs/openbot/issues/7780)).
-  It stops when the slider is released.
 
 ### 🟧 Dock theme does not fully follow Omarchy yet
 
@@ -243,14 +242,33 @@ experimental and expect visual differences from your Omarchy theme.
 
 ### 🟧 Clicks on the transparent area do not pass through
 
-**Clicks on the transparent area around the dock do not reach the apps below**
-(official OpenBot 0.68.0). The dock window is a fixed 562×512 rectangle, bigger
-than the visible part. OpenBot clips only the visible shape on X11, and Hyprland
-hands the pointer to the whole XWayland surface.
+**Clicks on the transparent area around the dock do not reach other apps below
+it** (confirmed again on OpenBot 0.78.0 and Hyprland 0.57.2). The dock window is a
+fixed 562×512 rectangle, bigger than the visible part. OpenBot clips only the
+visible shape on X11, and Hyprland hands the pointer to the whole XWayland
+surface ([hyprwm/Hyprland#11834](https://github.com/hyprwm/Hyprland/discussions/11834)).
+
+- Over a native Wayland app (tested with a terminal), a click in that area goes
+  to the dock window and the app does not get it.
+- Over OpenBot's own main window the click does arrive, because both are X11
+  windows and the X server passes it on by its own stacking order.
 
 A fix exists in OpenBot (the dock window shrinks to the dock size when nobody is
 using it): in a local fork it raised pointer delivery from 2/6 to 6/6 test points.
 It has **not been sent upstream yet**.
+
+### 🟨 The cursor jumps to the middle of the OpenBot window
+
+Clicking an agent on the dock makes OpenBot ask Hyprland to activate its main
+window. With Omarchy's defaults (`misc:focus_on_activate = true`,
+`cursor:no_warps = false`), Hyprland focuses that window and moves the cursor to
+its center. The plugin does not change these global settings. If it bothers you,
+add this to `~/.config/hypr/looknfeel.lua` (side effect: focusing a window with
+the keyboard no longer moves the cursor):
+
+```lua
+hl.config({ cursor = { no_warps = true } })
+```
 
 ### 🟨 Other limitations
 
@@ -263,8 +281,15 @@ It has **not been sent upstream yet**.
   rule and the theme hook come from `install.sh`.
 - The dock does not exist on native Wayland: OpenBot only creates it under
   XWayland, so the plugin forces the app to start in XWayland.
-- Tested **only** on Hyprland with the Lua config and OpenBot 0.68.0 as an
-  AppImage. With old `.conf` configs the rule must be converted to `windowrulev2`.
+- Without the Hyprland rule from `install.sh`, the dock stays on the workspace
+  where it was created (checked on OpenBot 0.78.0: it does not show on other
+  workspaces), and hovering its transparent area takes the keyboard focus.
+- OpenBot 0.78.0 restarts itself to switch to XWayland, and its old process may
+  crash with `SIGTRAP` while it quits. It is an OpenBot/Electron issue; the new
+  process keeps running normally.
+- Tested **only** on Hyprland with the Lua config (0.56.2 and 0.57.2) and OpenBot
+  0.68.0 and 0.78.0 as an AppImage. With old `.conf` configs the rule must be
+  converted to `windowrulev2`.
 - Cosmetic: in the Portuguese panel, the label "Dock acima das outras janelas"
   is cut off with an ellipsis.
 
@@ -295,4 +320,7 @@ OpenBot app, always test on a real Omarchy/Hyprland session.
 
 ## License
 
-MIT, see [LICENSE](LICENSE).
+The plugin's code and documentation: MIT, see [LICENSE](LICENSE).
+
+The OpenBot icons in `icons/` belong to OpenBot and keep its license
+(PolyForm Noncommercial 1.0.0) and required notices: see [NOTICE](NOTICE).

@@ -1,0 +1,21 @@
+OpenBot Agent Dock for Omarchy
+Copyright (c) 2026 andrecards
+The plugin's own code and documentation are released under the MIT License (see LICENSE).
+
+Third-party material
+--------------------
+
+icons/openbot-icon-black.svg
+icons/openbot-icon-white.svg
+
+These files are the OpenBot logo from OpenBot (https://github.com/nightly-labs/openbot),
+in a light and a dark variant for the Omarchy bar. They are not covered by this repository's MIT License.
+They are distributed under OpenBot's license, the PolyForm Noncommercial License 1.0.0:
+https://polyformproject.org/licenses/noncommercial/1.0.0
+
+Required Notice: Copyright 2026 Synthetify Labs spółka z ograniczoną odpowiedzialnością.
+
+Required Notice: For a commercial license, contact licenses@openbot.run.
+
+OpenBot is a product of Synthetify Labs. This plugin is an independent project and is not
+affiliated with or endorsed by Synthetify Labs.

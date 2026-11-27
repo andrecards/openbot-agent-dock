@@ -7,6 +7,16 @@ e versionamento [SemVer](https://semver.org/lang/pt-BR/).
 
 ## [Não lançado]
 
+### Corrigido
+- `install.sh --uninstall` só reescreve o `hyprland.lua` quando ele tem as linhas do plugin, e grava o conteúdo novo no mesmo arquivo; dono, modo e ACL continuam os mesmos (revisão do marketplace, omacom/omarchy-plugin-marketplace#15710). A cópia temporária é privada (`mktemp`).
+
+### Adicionado
+- `NOTICE`: os ícones do OpenBot em `icons/` mantêm a licença do OpenBot (PolyForm Noncommercial 1.0.0) e os avisos obrigatórios; a seção de licença do README aponta para ele.
+- Problema conhecido documentado: clicar num agente do dock leva o cursor ao centro da janela do OpenBot (`misc:focus_on_activate` + `cursor:no_warps = false`), com a opção `cursor:no_warps = true` como contorno.
+
+### Alterado
+- Problemas conhecidos testados de novo no Hyprland 0.57.2, XWayland 24.1.15 e OpenBot 0.78.0 (27/11/2026). A piscada preta não apareceu (0 quadros pretos em 2.875 quadros a 60 fps) e deixa de constar como aberta. Cliques na área transparente continuam sem chegar aos apps Wayland nativos embaixo do dock; chegam à própria janela do OpenBot. Sem a regra do Hyprland, o dock fica numa workspace só.
+
 ### Adicionado
 - README em inglês (`README.md`) e em português (`README.pt-BR.md`), com seletor de idioma, galeria de capturas (`docs/screenshots/`) e seção de problemas conhecidos: piscada preta ainda aberta, tema do Omarchy ainda não totalmente aplicado, cliques que não atravessam a área transparente e demais limitações.
 
